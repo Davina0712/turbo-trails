@@ -46,7 +46,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:
 @media(max-height:500px){.how{display:none}#menu h1{font-size:36px}.opts button,.go{min-height:44px}.board{padding-block:16px 8px}.row{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) minmax(0,1.3fr) auto;gap:8px}.row>:first-child,.row>.acts{grid-column:auto}.acts .alt{min-height:44px;padding:0 8px}.opts small{display:none}.opts{gap:5px}.opts button{padding:2px;font-size:14px}.go{padding:0 16px}}
 </style>
 <section id="menu">
-  <h1 class="big out">Turbo Trails</h1>
+  <h1 class="big out">Turbo Trails</h1><button id="pchip"></button>
   <div class="board" id="board">
     <div class="row">
       <div class="grp"><p id="l1">Track</p><div class="opts" id="tracks" role="group" aria-labelledby="l1"></div></div>
@@ -177,7 +177,7 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:
 @media(max-height:500px){.tabs{padding-inline:0;gap:0}.tabs button{font-size:13px;padding:0}#gtip{display:none!important}#garage header{padding-block:4px}#garage h2{font-size:24px}}
 </style>
 <section id="garage" hidden aria-label="Garage">
-  <header><h2 class="big">Garage</h2><div class="cash big"><i></i><span id="gcash"></span></div><button class="alt" id="gfix">🔧 Repair shop</button><button class="alt" id="gback">Done</button></header>
+  <header><h2 class="big">Garage</h2><div class="cash big"><i></i><span id="gcash"></span></div><button class="alt" id="gxfer" aria-label="Move cars">📲<span class="lbl"> Move cars</span></button><button class="alt" id="gfix" aria-label="Repair shop">🔧<span class="lbl"> Repair shop</span></button><button class="alt" id="gback">Done</button></header>
   <div id="gstage"><canvas id="gc" aria-label="Your car"></canvas><div id="gview" role="group" aria-label="View"><button data-v="0">Front</button><button data-v="1">Side</button><button data-v="2">Back</button><button data-v="3">Top</button><button data-v="4">Spin</button></div><p id="gtip">Drag to turn the car</p><input id="gname" maxlength="12" aria-label="Car name" autocomplete="off" spellcheck="false"></div>
   <div id="gside"><div class="tabs" id="gtabs" role="tablist"></div><div id="gp"></div></div>
 </section>
@@ -273,6 +273,62 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:
   <div id="fcars" role="group" aria-label="Pick a car"></div>
   <div id="fbody"><div><div id="fst" role="tablist" aria-label="Jobs"></div><p id="fspeed"></p></div><div id="fstage"><canvas id="fixc" aria-label="Repair area"></canvas><p id="fhint" aria-live="polite"></p><div id="ftools"></div></div></div>
 </section>
+<style>
+#xfer{position:fixed;inset:0;display:flex;flex-direction:column;background:#f2f5fa}
+#xfer header{display:flex;align-items:center;gap:8px 18px;padding:10px max(2vw,14px);background:#fff;border-bottom:8px solid transparent;border-image:repeating-linear-gradient(90deg,var(--blue,#1c6ff0) 0 36px,#fff 36px 72px) 8}
+#xfer h2{margin:0;font-size:34px}#xfer header .alt{margin-left:auto;flex:none}
+#xbody{flex:1;overflow:auto;padding:16px max(2vw,14px) 30px}
+.xwrap{max-width:1000px;margin:auto;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.xcard{background:#fff;border-radius:12px;padding:16px;box-shadow:0 0 0 1px #14213d18,0 2px 0 #14213d22;display:flex;flex-direction:column;gap:10px}
+.xcard h3{margin:0;font:400 26px "Racing Sans One",Impact,sans-serif}.xcard p{margin:0;font-size:15px;font-weight:500}
+.xcard textarea{width:100%;min-height:110px;resize:vertical;font:500 12px/1.35 ui-monospace,Menlo,Consolas,monospace;border:2px solid #14213d30;border-radius:8px;padding:8px;word-break:break-all}
+.xrow{display:flex;gap:8px;flex-wrap:wrap}.xrow button,.xrow label{min-height:48px;padding:0 18px;font-size:17px}
+.xrow label{display:inline-flex;align-items:center;cursor:pointer}
+#xask{border:3px solid var(--yel);border-radius:10px;padding:12px;background:#fff9dc}#xask p{font-weight:700}
+#xmsg{grid-column:1/-1;margin:0;text-align:center;font-weight:700;font-size:17px;min-height:1.3em;color:#0b6b33}#xmsg.bad{color:#b0101c}
+.xnote{grid-column:1/-1;font-size:14px;opacity:.75;margin:0;text-align:center}
+@media(max-width:760px){.xwrap{grid-template-columns:1fr}#xfer h2{font-size:26px}}
+@media(max-width:600px){#garage header #gxfer,#garage header #gfix{padding:0 10px;font-size:20px}#garage header .lbl{display:none}}
+</style>
+<section id="xfer" hidden aria-label="Move your cars">
+  <header><h2 class="big">Move your cars</h2><button class="alt" id="xback">Done</button></header>
+  <div id="xbody"><div class="xwrap">
+    <div class="xcard"><h3>1. Send from this device</h3><p id="xmine"></p><p>Copy this save code, or download it as a file. It has all your cars, paint, upgrades, coins, trophies and league progress.</p>
+      <textarea id="xout" readonly aria-label="Your save code"></textarea>
+      <div class="xrow"><button class="go" id="xcopy">Copy code</button><button class="alt" id="xsave">Download save file</button></div></div>
+    <div class="xcard"><h3>2. Load on the other device</h3><p>On the other device, open Turbo Trails and go to Garage → Move cars. Paste the code here, or pick the save file.</p>
+      <textarea id="xcode" placeholder="Paste a save code here" aria-label="Paste a save code"></textarea>
+      <div class="xrow"><button class="go" id="xload">Load code</button><label class="alt btnlike" for="xfile">Pick save file</label><input type="file" id="xfile" accept=".txt,text/plain" hidden></div>
+      <div id="xask" hidden><p id="xwhat"></p><div class="xrow"><button class="go" id="xyes">Yes, replace</button><button class="alt" id="xno">Cancel</button></div></div></div>
+    <p id="xmsg" aria-live="polite"></p>
+    <p class="xnote">The code works between this game on claude.ai and the GitHub version too. Anyone with your code can copy your cars, but it can't change yours.</p>
+  </div></div>
+</section>
+<style>
+#pchip{position:absolute;top:14px;right:max(2vw,14px);z-index:3;min-height:48px;padding:0 16px;border-radius:24px;border:2px solid #fff;background:#14213dcc;color:#fff;font-weight:700;font-size:17px;display:flex;align-items:center;gap:6px;backdrop-filter:blur(4px)}#pchip span{font-size:22px}
+#players{position:fixed;inset:0;display:flex;flex-direction:column;background:radial-gradient(120% 70% at 50% 0,#2a3a6a,#0d1226 70%);color:#fff;z-index:20}
+#players header{display:flex;align-items:center;gap:10px;padding:12px max(2vw,14px)}#players h2{margin:0;font-size:38px;color:var(--yel)}#players header .alt{margin-left:auto;flex:none;color:var(--ink)}
+#plbody{flex:1;overflow:auto;padding:10px max(2vw,14px) 30px}
+#plgrid{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:14px}
+.pcard{position:relative;border-radius:14px;background:#ffffff14;box-shadow:inset 0 0 0 2px #ffffff26}.pcard.me{box-shadow:inset 0 0 0 3px var(--yel),0 0 24px #ffd21f44}
+.pgo{width:100%;border:0;background:none;color:#fff;padding:18px 12px 54px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.pcard.add .pgo{padding-bottom:18px}.pgo .pic{font-size:54px;line-height:1.1}.pgo b{font-size:22px}.pgo small{font-size:14px;opacity:.8}.pgo i{font-style:normal;font-size:12px;font-weight:800;background:var(--yel);color:var(--ink);border-radius:9px;padding:1px 8px;margin-top:2px}
+.pedit{position:absolute;left:8px;right:8px;bottom:8px;display:flex;gap:6px;justify-content:center}.pedit button{min-height:38px;min-width:44px;border-radius:8px;border:0;background:#ffffff22;color:#fff;font-size:17px;padding:0 10px}.pedit .sure{background:#d3121f;font-size:13px;font-weight:700}
+#plform{max-width:520px;margin:18px auto 0;background:#fff;color:var(--ink);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}#plform h3{margin:0;font-size:22px}
+#plname{min-height:48px;font-size:20px;border:2px solid #14213d40;border-radius:8px;padding:0 12px}
+#plpics{display:flex;flex-wrap:wrap;gap:6px}#plpics button{width:48px;height:48px;font-size:26px;border-radius:10px;border:2px solid #14213d22;background:#f2f5fa}#plpics button[aria-pressed=true]{border-color:var(--ink);background:var(--yel)}
+#plform .xrow{display:flex;gap:8px}#plform .xrow button{min-height:48px;padding:0 20px;font-size:18px}
+#plmsg{text-align:center;font-weight:700;min-height:1.3em;margin:12px 0 0}
+@media(max-width:600px){#pchip{top:64px;left:14px;right:auto;font-size:15px;min-height:40px;padding:0 12px}#players h2{font-size:28px}#plgrid{grid-template-columns:1fr 1fr}.pgo .pic{font-size:42px}.pgo b{font-size:18px}}
+</style>
+<section id="players" hidden aria-label="Players">
+  <header><h2 class="big" id="plhead">Players</h2><button class="alt" id="plback">Done</button></header>
+  <div id="plbody"><div id="plgrid"></div>
+    <div id="plform" hidden><h3 id="plftitle">New player</h3><input id="plname" maxlength="14" placeholder="Name" aria-label="Player name" autocomplete="off"><div id="plpics" role="group" aria-label="Pick an icon"></div><div class="xrow"><button class="go" id="plok">Save</button><button class="alt" id="plcancel">Cancel</button></div></div>
+    <p id="plmsg" aria-live="polite"></p>
+    <p class="xnote" style="color:#fff;max-width:640px;margin:8px auto 0">Each player has their own cars, coins and trophies on this device. To bring a player to another device, use Garage → 📲 Move cars.</p>
+  </div>
+</section>
 <section id="cut" hidden role="dialog" aria-label="Cut out your car">
   <div class="top"><h2 class="big">Cut out your car</h2><p id="chint" role="status"></p></div>
   <div id="cbox"><canvas id="cc"></canvas></div>
@@ -282,6 +338,14 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:
 
 <script>
 {
+/* ---------- players: each person on this device has their own cars, coins and trophies ---------- */
+const PICS=['🏎️','🚀','🐉','🦖','🦄','🐱','🐶','🦊','🐼','⭐','⚡','👑'];
+function plGet(){let o=null;try{o=JSON.parse(localStorage.getItem('turbo-players')||'null')}catch(e){}if(!o||!Array.isArray(o.list)||!o.list.length)o={list:[{id:'p1',name:'Player 1',ic:'🏎️'}],cur:'p1'};o.list=o.list.filter(p=>p&&typeof p.id==='string').slice(0,12).map(p=>({id:p.id,name:String(p.name||'Player').slice(0,14),ic:PICS.includes(p.ic)?p.ic:'🏎️'}));if(!o.list.some(p=>p.id===o.cur))o.cur=o.list[0].id;return o}
+function plSet(o){try{localStorage.setItem('turbo-players',JSON.stringify(o));return true}catch(e){return false}}
+function curP(){return plGet().cur}
+function KY(b){const p=curP();return p==='p1'?b:b+':'+p}
+function DP(){const p=curP();return p==='p1'?'':p+'-'}
+function plStats(id){const k=b=>id==='p1'?b:b+':'+id;let n=4,c=300;try{const g=JSON.parse(localStorage.getItem(k('turbo-garage'))||'null'),w=JSON.parse(localStorage.getItem(k('turbo-wallet'))||'null');if(Array.isArray(g)&&g.length)n=g.length;if(w&&+w.cash>=0)c=+w.cash}catch(e){}return{n,c}}
 const $=id=>document.getElementById(id),cv=$('c'),g=cv.getContext('2d');
 const SEG=200,RW=2000,DRAW=180,MAX=12000,LAPS=1,CW=760;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -1055,8 +1119,8 @@ function build(i){T=TR[i];for(const k of[...T.props,...(T.rows||[]).map(q=>q[0])
 /* ---------- state ---------- */
 let EV=null;const lv=()=>EV?EV.l:set.l;
 let mode='menu',set={t:0,g:0,l:0},best={},muted=false,view0=1,ctl='slide',ana=0;
-try{const s=JSON.parse(localStorage.getItem('turbo-trails')||'{}');if(s.set&&TR[s.set.t]&&LV[s.set.l])set={t:s.set.t,l:s.set.l,g:clamp(s.set.g|0,0,30),c0:s.set.c};best=s.best||{};muted=!!s.muted;view0=s.view===0?0:1;if(['slide','arrows','tilt'].includes(s.ctl))ctl=s.ctl}catch(e){}
-const save=()=>{try{localStorage.setItem('turbo-trails',JSON.stringify({set,best,muted,view,ctl}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(KY('turbo-trails'))||'{}');if(s.set&&TR[s.set.t]&&LV[s.set.l])set={t:s.set.t,l:s.set.l,g:clamp(s.set.g|0,0,30),c0:s.set.c};best=s.best||{};muted=!!s.muted;view0=s.view===0?0:1;if(['slide','arrows','tilt'].includes(s.ctl))ctl=s.ctl}catch(e){}
+const save=()=>{try{localStorage.setItem(KY('turbo-trails'),JSON.stringify({set,best,muted,view,ctl}))}catch(e){}};
 const key={},P={},CP=[];let riv=[],count=0,clock=0,skyX=0,shake=0,msgT=0,lapStart=0,laps=[],conf=[],myCars,lastRank=8,coins=0;
 /* ---------- 3D cars as race sprites ---------- */
 const HERO=new Map(),U3=355,FLAT={},EX3=[[[-.56,-.44,.44,.56],.33],[[-.1,.1],.5],[[-.56,-.44,.44,.56],.33],[[0],.48],[[0],.5],[[-.56,-.44,.44,.56],.33],[[-.32,.32],.33],[[-.56,-.44,.44,.56],.33],[[-.62,.62],1.05],[[-.1,0,.1],.62],[[-.3,.3],1.08],[[-.55,.55],.33],[[-.7,.7],.92],[[-.32,.32],.56],[[-.9,.9],.6],[[-.5,-.38,.38,.5],.33],[[-.5],.33]];
@@ -1229,23 +1293,23 @@ const cleanT=a=>Array.isArray(a)?a.slice(0,240).filter(q=>q&&typeof q==='object'
 const mergeT=(a=[],b=[])=>{const m=new Map();for(const q of[...a,...b]){const k=q.t+'|'+q.i,o=m.get(k);if(!o||(q.l||4)>(o.l||4)||(q.l||4)===(o.l||4)&&q.s&&(!o.s||q.s<o.s))m.set(k,{...q,d:o?Math.min(o.d||q.d,q.d||o.d):q.d})}return[...m.values()]};
 const cleanLg=q=>q&&typeof q==='object'&&q.i>=0&&q.i<5?{i:q.i|0,r:int(q.r,9),p:Array.from({length:8},(_,j)=>int((q.p||[])[j],999))}:null;
 let WAL={cash:0,own:0,ts:0,tro:[],sd:0,lw:0,ev:0,lg:null},cars,db=null,dbPath='',dirty=new Set(),busy=false,tab=0;const imgs=[];
-{let raw=null,w=null;try{raw=JSON.parse(localStorage.getItem('turbo-garage')||'null');w=JSON.parse(localStorage.getItem('turbo-wallet')||'null')}catch(e){}if(!Array.isArray(raw))raw=[];
+{let raw=null,w=null;try{raw=JSON.parse(localStorage.getItem(KY('turbo-garage'))||'null');w=JSON.parse(localStorage.getItem(KY('turbo-wallet'))||'null')}catch(e){}if(!Array.isArray(raw))raw=[];
  if(w&&typeof w==='object'){WAL={cash:int(w.cash,9999999),own:int(w.own,131071)&131056,ts:+w.ts||0,tro:cleanT(w.tro),sd:w.sd?1:0,lw:int(w.lw,31),ev:int(w.ev,127),lg:cleanLg(w.lg)};cars=raw.slice(0,12).map((q,i)=>clean(q,i));while(cars.length<4)cars.push(fresh(cars.length))}
  else{// older saves: each spot had its own coins, and a bought car replaced the spot's car. Pool the coins and give every bought car its own spot.
   const add=[];let g2=null;cars=[];for(let i=0;i<4;i++){const q=raw[i]&&typeof raw[i]==='object'?{...raw[i]}:null;if(q){WAL.cash+=int(q.cash,9999999);const own=int(q.own,1023)&992;for(let k=5;k<10;k++)if(own>>k&1&&!(WAL.own>>k&1)){WAL.own|=1<<k;const was=q.body==k;add.push({...q,kind:k,body:k,use:0,pic:'',name:was&&q.name!==D0[i][0]?q.name:NEWN[k]});if(was){if(set.g===i)g2=4+add.length-1;q.body=D0[i][1]}}}cars.push(clean(q,i))}
-  add.forEach((q,j)=>cars.push(clean(q,4+j)));if(g2!==null)set.g=g2;if(!raw.length)WAL.cash=300;else{const t=Date.now();cars.forEach(c=>c.ts=t);WAL.ts=t;try{localStorage.setItem('turbo-garage',JSON.stringify(cars));localStorage.setItem('turbo-wallet',JSON.stringify(WAL))}catch(e){}}}
+  add.forEach((q,j)=>cars.push(clean(q,4+j)));if(g2!==null)set.g=g2;if(!raw.length)WAL.cash=300;else{const t=Date.now();cars.forEach(c=>c.ts=t);WAL.ts=t;try{localStorage.setItem(KY('turbo-garage'),JSON.stringify(cars));localStorage.setItem(KY('turbo-wallet'),JSON.stringify(WAL))}catch(e){}}}
  if(cars.some(c=>c.body===4))WAL.own|=16;set.g=clamp(set.g|0,0,cars.length-1);WAL.tro||=[];WAL.lw|=0;WAL.ev|=0;WAL.lg??=null}
 // Legend wins from before the trophy room: the maxed starting car won Neon City, the Wedge won Neon City and Paris
 function gift(){if(WAL.sd)return;const og=cars.findIndex(c=>c.kind<0&&c.e+c.a+c.g+c.b>=20),wd=cars.findIndex(c=>c.kind===7);if(og<0&&wd<0)return;const ti=n=>TR.findIndex(t=>t.name===n),add=(t,i)=>{if(t>=0&&i>=0&&!WAL.tro.some(q=>q.t===t&&q.i===i)){const c=cars[i];WAL.tro.push({t,i,n:c.name,k:c.kind,b:c.body,c:c.col,s:0,d:Date.now()})}};
  add(ti('Neon City'),og);add(ti('Neon City'),wd);add(ti('Paris'),wd);WAL.sd=1;keepW()}
 const me0=()=>cars[set.g],canBuy=()=>Object.keys(SHOP).some(k=>!(WAL.own>>k&1)&&WAL.cash>=SHOP[k][0]);
-function keepW(){WAL.ts=Date.now();try{localStorage.setItem('turbo-wallet',JSON.stringify(WAL))}catch(e){}dirty.add('w');clearTimeout(keep.t);keep.t=setTimeout(push,900)}
-function keep(i=set.g){cars[i].ts=Date.now();try{localStorage.setItem('turbo-garage',JSON.stringify(cars))}catch(e){}dirty.add(i);clearTimeout(keep.t);keep.t=setTimeout(push,900)}
-async function push(){if(!db||busy)return;busy=true;const bad=[];try{for(const i of[...dirty]){dirty.delete(i);try{await db.doc(dbPath+'/'+(i==='w'?'wallet':'car'+i)).set(i==='w'?{...WAL,n:cars.length}:{...cars[i]})}catch(e){bad.push(i)}}}finally{busy=false;bad.forEach(i=>dirty.add(i))}}
+function keepW(){WAL.ts=Date.now();try{localStorage.setItem(KY('turbo-wallet'),JSON.stringify(WAL))}catch(e){}dirty.add('w');clearTimeout(keep.t);keep.t=setTimeout(push,900)}
+function keep(i=set.g){cars[i].ts=Date.now();try{localStorage.setItem(KY('turbo-garage'),JSON.stringify(cars))}catch(e){}dirty.add(i);clearTimeout(keep.t);keep.t=setTimeout(push,900)}
+async function push(){if(!db||busy)return;busy=true;const bad=[];try{for(const i of[...dirty]){dirty.delete(i);try{await db.doc(dbPath+'/'+DP()+(i==='w'?'wallet':'car'+i)).set(i==='w'?{...WAL,n:cars.length}:{...cars[i]})}catch(e){bad.push(i)}}}finally{busy=false;bad.forEach(i=>dirty.add(i))}}
 async function sync(){try{if(!window.claude?.use)return;const[d,u]=await Promise.all([claude.use('db'),claude.use('user')]);if(!d||!u)return;const id=await u.id();if(!id)return;dbPath='data/users/'+id;
- const ws=await d.doc(dbPath+'/wallet').get();if(ws.metadata?.fromCache)return;const rw=ws.exists?ws.data():null;let nn=cars.length;if(rw&&+rw.ts>WAL.ts){WAL={cash:int(rw.cash,9999999),own:int(rw.own,131071)&131056,ts:+rw.ts,tro:mergeT(WAL.tro,cleanT(rw.tro)),sd:WAL.sd||rw.sd?1:0,lw:(WAL.lw|0)|int(rw.lw,31),ev:(WAL.ev|0)|int(rw.ev,127),lg:cleanLg(rw.lg)};nn=Math.max(nn,int(rw.n,12))}else if(WAL.ts)dirty.add('w');
- for(let i=0;i<nn;i++){const s=await d.doc(dbPath+'/car'+i).get();if(s.metadata?.fromCache)return;const r=s.exists?clean(s.data(),i):null;if(!cars[i])cars[i]={...fresh(i),ts:0};if(r&&r.ts>cars[i].ts){cars[i]=r;await load(i);if(i===set.g)paint()}else if(cars[i].ts&&(!r||r.ts<cars[i].ts))dirty.add(i)}
- while(cars.length>4&&!cars[cars.length-1].ts)cars.pop();set.g=clamp(set.g,0,cars.length-1);paint();try{localStorage.setItem('turbo-garage',JSON.stringify(cars));localStorage.setItem('turbo-wallet',JSON.stringify(WAL))}catch(e){}gift();db=d;push();if(mode==='menu')opts();if(mode==='garage')panel();if(mode==='troph')trophies()}catch(e){}}
+ const ws=await d.doc(dbPath+'/'+DP()+'wallet').get();if(ws.metadata?.fromCache)return;const rw=ws.exists?ws.data():null;let nn=cars.length;if(rw&&+rw.ts>WAL.ts){WAL={cash:int(rw.cash,9999999),own:int(rw.own,131071)&131056,ts:+rw.ts,tro:mergeT(WAL.tro,cleanT(rw.tro)),sd:WAL.sd||rw.sd?1:0,lw:(WAL.lw|0)|int(rw.lw,31),ev:(WAL.ev|0)|int(rw.ev,127),lg:cleanLg(rw.lg)};nn=Math.max(nn,int(rw.n,12))}else if(WAL.ts)dirty.add('w');
+ for(let i=0;i<nn;i++){const s=await d.doc(dbPath+'/'+DP()+'car'+i).get();if(s.metadata?.fromCache)return;const r=s.exists?clean(s.data(),i):null;if(!cars[i])cars[i]={...fresh(i),ts:0};if(r&&r.ts>cars[i].ts){cars[i]=r;await load(i);if(i===set.g)paint()}else if(cars[i].ts&&(!r||r.ts<cars[i].ts))dirty.add(i)}
+ while(cars.length>4&&!cars[cars.length-1].ts)cars.pop();set.g=clamp(set.g,0,cars.length-1);paint();try{localStorage.setItem(KY('turbo-garage'),JSON.stringify(cars));localStorage.setItem(KY('turbo-wallet'),JSON.stringify(WAL))}catch(e){}gift();db=d;push();if(mode==='menu')opts();if(mode==='garage')panel();if(mode==='troph')trophies()}catch(e){}}
 function load(i){return new Promise(r=>{imgs[i]=null;if(!cars[i].pic)return r();const m=new Image();m.onload=()=>{imgs[i]=m;r()};m.onerror=()=>r();m.src=cars[i].pic})}
 const isPic=i=>!!(cars[i].use&&imgs[i]),make=(i,t=0)=>isPic(i)?picCar(imgs[i],cars[i],t):T3?shots(cars[i],[0])[0]:artCar(cars[i],t);
 const paint=()=>{myBase=T3&&!isPic(set.g)?shots(me0(),[-.17,0,.17,-.5,.5]):[-1,0,1].map(t=>make(set.g,t));myCars=scuffed();$('gopen').classList.toggle('need',needFix(me0()))};
@@ -1301,7 +1365,7 @@ $('gp').onclick=e=>{const b=e.target.closest('button');if(!b)return;const c=me0(
  if(d.p==='flip'&&imgs[set.g]){const m=imgs[set.g],q=document.createElement('canvas');q.width=m.width;q.height=m.height;const x=q.getContext('2d');x.translate(m.width,0);x.scale(-1,1);x.drawImage(m,0,0);c.pic=pack(q);load(set.g).then(()=>look())}};
 $('gp').addEventListener('input',e=>{const t=e.target,c=me0();if(t.dataset.c){c[t.dataset.c]=t.value;look(0)}if(t.id==='gnum'){t.value=c.num=t.value.replace(/\D/g,'').slice(0,2);look(0)}});
 $('gname').oninput=e=>{me0().name=e.target.value.trim().slice(0,12)||BODY[me0().body].slice(0,12);if(mode==='garage'&&tab===0){const b=$('gp').querySelector(`[data-pick="${set.g}"] span`);if(b)b.textContent=me0().name}keep()};
-function garage(t){if(t!==undefined)tab=t;mode='garage';EV=null;if(T!==TR[set.t])build(set.t);for(const i of['menu','done','hud','pause','troph','events','fix'])$(i).hidden=true;$('garage').hidden=false;panel();stage()}
+function garage(t){if(t!==undefined)tab=t;mode='garage';EV=null;if(T!==TR[set.t])build(set.t);for(const i of['menu','done','hud','pause','troph','events','fix','xfer'])$(i).hidden=true;$('garage').hidden=false;panel();stage()}
 $('gback').onclick=()=>{spin.tr=null;paint();menu()};
 /* ---------- cutting a car out of a picture ---------- */
 let K=null,tool=0;const TOOLS=['Trace car','Tap to clear','Erase'],HINT=['Draw a line all the way around the car. Everything outside the line goes away.','Tap any background that is left. Matching color next to it goes away.','Rub out the bits that are not car.'];
@@ -1542,7 +1606,7 @@ addEventListener('blur',pause);document.addEventListener('visibilitychange',()=>
 function start(){audio();fx0=JSON.stringify(cleanFx(me0().fx));if(ctl==='tilt')tiltStart();clear();P.fin=0;grid();mode='count';count=3;for(const i of['menu','done','pause'])$(i).hidden=true;$('hud').hidden=false;ui=0;
  $('line').innerHTML='<i class="me" style="background:'+me0().col+'"></i>'+riv.map(r=>'<i style="background:'+r.col+'"></i>').join('');say(3);beep(330,.15);size();document.activeElement.blur()}
 const CUP=(o,y,gid,lab='LEGEND')=>`<svg viewBox="0 0 100 120" aria-hidden="true"><g fill="url(#${gid})" stroke="url(#${gid})"><path d="M25 22C6 22 6 54 36 60" fill="none" stroke-width="7"/><path d="M75 22C94 22 94 54 64 60" fill="none" stroke-width="7"/><path d="M22 12H78C78 48 67 66 50 68 33 66 22 48 22 12Z" stroke="none"/><path d="M45 67H55L58 84H42Z" stroke="none"/><rect x="31" y="84" width="38" height="8" rx="2" stroke="none"/></g><path d="M30 18C30 40 35 54 43 61" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="4" stroke-linecap="round"/><rect x="24" y="92" width="52" height="20" rx="3" fill="#2a1a0a"/><text x="50" y="106" text-anchor="middle" font-size="10" font-weight="700" fill="#ffd21f" font-family="Barlow,sans-serif">${lab}</text>${o?'<path d="M50 24l5.3 10.8 11.9 1.7-8.6 8.4 2 11.8L50 51.1l-10.6 5.6 2-11.8-8.6-8.4 11.9-1.7z" fill="#fff" stroke="#d0369e" stroke-width="2"/>':''}</svg>`;
-function trophies(){mode='troph';engine(0);for(const i of['menu','done','hud','pause','garage','events','fix'])$(i).hidden=true;$('troph').hidden=false;const L=WAL.tro||[];
+function trophies(){mode='troph';engine(0);for(const i of['menu','done','hud','pause','garage','events','fix','xfer'])$(i).hidden=true;$('troph').hidden=false;const L=WAL.tro||[];
  $('tcount').textContent=L.length?L.length+' trophies. Win on Legend or Insane. A starting car earns a star trophy.':'Win a race on Legend or Insane to put a trophy on the shelf.';
  $('tgrid').innerHTML=`<div class="shelf wide"><h3>League cups</h3><div class="row9">${LEAGUES.map((G,i)=>WAL.lw>>i&1?`<figure class="tro">${CUP(0,0,'lg'+i,G.m.toUpperCase())}<figcaption>${G.n}</figcaption></figure>`:`<figure class="tro none">${CUP(0,0,'lg'+i,G.m.toUpperCase())}<figcaption>${G.n}</figcaption></figure>`).join('')}</div></div><div class="shelf wide"><h3>Event badges</h3><div class="row9 bad">${EVENTS.map((E,i)=>`<figure class="badge${WAL.ev>>i&1?'':' off'}"><span>${E.e}</span><figcaption>${E.n}</figcaption></figure>`).join('')}</div></div>`+TR.map((t,ti)=>{const w=L.filter(q=>q.t===ti).sort((a,b)=>(a.k<0?0:1)-(b.k<0?0:1)||a.d-b.d);
   return`<div class="shelf${w.length?'':' empty'}"><h3>${esc(t.name)}${best[t.name+' run']?`<small>Best ${fmt(best[t.name+' run'])}</small>`:''}</h3><div class="row9">${w.length?w.map(q=>{const c=cars[q.i],o=q.k<0;const ins=q.l===5;return`<figure class="tro${o?' orig':''}${ins?' ins':''}">${o?'<span class="rib">Starting car</span>':''}${CUP(o,0,ins?'lg4':o?'tgold2':'tgold',ins?'INSANE':'LEGEND')}<i data-car="${c?q.i:-1}"></i><figcaption>${esc(c?c.name:q.n)}<small>${q.s?fmt(q.s):'Legend win'}</small></figcaption></figure>`}).join(''):`<figure class="tro none">${CUP(0,0,'tgold')}<figcaption>Win Legend or Insane here</figcaption></figure>`}</div></div>`}).join('');
@@ -1584,8 +1648,52 @@ function events(){EV=null;mode='events';engine(0);conf=[];for(const i of['menu',
 $('eopen').onclick=events;$('eback').onclick=()=>menu();$('again').onclick=againBtn;$('change').onclick=changeBtn;
 $('events').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.lg!==undefined)evGo('lg',+b.dataset.lg);else if(b.dataset.ev!==undefined)evGo('ev',+b.dataset.ev);else if(b.dataset.car!==undefined){set.g=+b.dataset.car;save();paint();$('ecar').querySelectorAll('[data-car]').forEach(x=>x.setAttribute('aria-pressed',x===b))}};
 addEventListener('keydown',e=>{if(mode==='events'&&e.code==='Escape')menu()});
+/* ---------- move your cars to another device with a save code ---------- */
+const b64e=u=>{let s='';for(let i=0;i<u.length;i+=32768)s+=String.fromCharCode(...u.subarray(i,i+32768));return btoa(s)},b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function zipT(t,inv){const raw=inv?b64d(t):new TextEncoder().encode(t);if(!window.CompressionStream)return inv?new TextDecoder().decode(raw):b64e(raw);const st=new Blob([raw]).stream().pipeThrough(inv?new DecompressionStream('gzip'):new CompressionStream('gzip')),out=new Uint8Array(await new Response(st).arrayBuffer());return inv?new TextDecoder().decode(out):b64e(out)}
+async function saveCode(){const j=JSON.stringify({v:1,cars,w:WAL,s:{set,best,view,ctl}});return(window.CompressionStream?'TT1:':'TT0:')+await zipT(j)}
+async function readCode(code){code=String(code||'').replace(/\s+/g,'');const m=/^TT([01]):(.+)$/.exec(code);if(!m)throw 0;const j=m[1]==='1'?await zipT(m[2],1):new TextDecoder().decode(b64d(m[2])),o=JSON.parse(j);if(!o||!Array.isArray(o.cars)||!o.cars.length||!o.w)throw 0;return o}
+const xsum=(cs,w)=>`${cs.length} cars, ${(+w.cash||0).toLocaleString()} coins, ${(w.tro||[]).length} trophies`;
+let xin=null;
+function xfer(){mode='xfer';for(const i of['menu','done','hud','pause','garage','troph','events','fix'])$(i).hidden=true;$('xfer').hidden=false;xin=null;$('xcode').value='';$('xask').hidden=true;$('xmsg').textContent='';$('xout').value='';$('xmine').textContent=(plGet().list.find(p=>p.id===curP())||{}).name+' has '+xsum(cars,WAL)+' on this device.';
+ saveCode().then(c=>{$('xout').value=c}).catch(()=>{$('xout').value='Sorry, the save code could not be made.'});$('xback').focus({preventScroll:true})}
+function xsay(t,bad){$('xmsg').textContent=t;$('xmsg').className=bad?'bad':''}
+$('xcopy').onclick=async()=>{const t=$('xout').value;try{await navigator.clipboard.writeText(t);xsay('Copied! Now paste it on the other device.')}catch(e){$('xout').focus();$('xout').select();try{document.execCommand('copy');xsay('Copied! Now paste it on the other device.')}catch(_){xsay('Press and hold the code box, choose Select All, then Copy.',1)}}};
+$('xsave').onclick=async()=>{try{const dl=window.claude?.use?await claude.use('downloads'):null;if(dl){await dl.save({filename:'turbo-trails-save.txt',data:$('xout').value});xsay('Save file downloaded. Send it to the other device.');return}}catch(e){xsay('The save file was not downloaded. You can use Copy code instead.',1);return}try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('xout').value],{type:'text/plain'}));a.download='turbo-trails-save.txt';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),4000);xsay('Save file downloaded. Send it to the other device.')}catch(e){xsay('Downloading did not work here. Use Copy instead.',1)}};
+async function xtry(text){try{xin=await readCode(text);const cs=xin.cars.slice(0,40).map((c,i)=>clean(c,i));$('xask').hidden=false;$('xwhat').textContent=`The code has ${xsum(cs,xin.w)}. Loading it replaces what is on this device now (${xsum(cars,WAL)}).`;xsay('')}catch(e){xin=null;$('xask').hidden=true;xsay('That does not look like a Turbo Trails save code. Check that you copied all of it.',1)}}
+$('xload').onclick=()=>xtry($('xcode').value);
+$('xfile').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{$('xcode').value=t.trim();xtry(t)});e.target.value=''};
+$('xno').onclick=()=>{xin=null;$('xask').hidden=true};
+$('xyes').onclick=()=>{if(!xin)return;const now=Date.now(),cs=xin.cars.slice(0,40).map((c,i)=>({...clean(c,i),ts:now})),w={...xin.w,ts:now};
+ try{localStorage.setItem(KY('turbo-garage'),JSON.stringify(cs));localStorage.setItem(KY('turbo-wallet'),JSON.stringify(w));const s=xin.s||{};localStorage.setItem(KY('turbo-trails'),JSON.stringify({set:{...set,...(s.set||{}),g:0},best:s.best||{},muted,view:s.view??view,ctl:s.ctl??ctl}))}catch(e){xsay('This device ran out of space to save. Try deleting a car picture first.',1);return}
+ xsay('Loaded! Restarting the game…');setTimeout(()=>location.reload(),700)};
+$('xback').onclick=()=>garage();$('gxfer').onclick=xfer;addEventListener('keydown',e=>{if(mode==='xfer'&&e.code==='Escape')garage()});
+
+let plMode='',plEdit=null,plDel=null,plIc='🏎️',plBack='menu';
+function players(first){plBack=mode;mode='players';for(const i of['menu','done','hud','pause','garage','troph','events','fix','xfer'])$(i).hidden=true;$('players').hidden=false;$('plhead').textContent=first?"Who's playing?":'Players';plMode='';plDel=null;plDraw();setTimeout(()=>$('plgrid').querySelector('[data-pl]')?.focus({preventScroll:true}),50)}
+function plDraw(){const o=plGet();$('plgrid').innerHTML=o.list.map(p=>{const s=plStats(p.id),me=p.id===o.cur;return`<div class="pcard${me?' me':''}"><button class="pgo" data-pl="${p.id}" aria-label="Play as ${esc(p.name)}"><span class="pic">${p.ic}</span><b>${esc(p.name)}</b><small>${s.n} cars · ${s.c.toLocaleString()} coins</small>${me?'<i>Playing now</i>':''}</button><div class="pedit"><button data-ren="${p.id}" aria-label="Rename ${esc(p.name)}">✏️</button>${me||o.list.length<2?'':`<button data-del="${p.id}" aria-label="Delete ${esc(p.name)}" class="${plDel===p.id?'sure':''}">${plDel===p.id?'Tap again to delete':'🗑️'}</button>`}</div></div>`}).join('')+(o.list.length<12?'<div class="pcard add"><button class="pgo" data-new="1"><span class="pic">➕</span><b>New player</b><small>Starts with 4 cars and 300 coins</small></button></div>':'');
+ $('plform').hidden=!plMode;if(plMode){$('plftitle').textContent=plMode==='new'?'New player':'Rename player';$('plpics').innerHTML=PICS.map(c=>`<button data-ic="${c}" aria-pressed="${c===plIc}" aria-label="Icon ${c}">${c}</button>`).join('')}}
+function plPick(id){const o=plGet();try{sessionStorage.setItem('turbo-picked','1')}catch(e){}if(id===o.cur){$('players').hidden=true;plBack==='garage'?garage():menu();return}o.cur=id;plSet(o);$('plmsg').textContent='Switching player…';setTimeout(()=>location.reload(),150)}
+$('players').onclick=e=>{const b=e.target.closest('button');if(!b)return;const o=plGet();
+ if(b.dataset.pl)return plPick(b.dataset.pl);
+ if(b.dataset.new){plMode='new';plEdit=null;plIc=PICS[o.list.length%PICS.length];plDel=null;plDraw();$('plname').value='';$('plname').focus();return}
+ if(b.dataset.ren){const p=o.list.find(p=>p.id===b.dataset.ren);plMode='ren';plEdit=p.id;plIc=p.ic;plDel=null;plDraw();$('plname').value=p.name;$('plname').focus();return}
+ if(b.dataset.del){if(plDel!==b.dataset.del){plDel=b.dataset.del;plDraw();return}const id=plDel;o.list=o.list.filter(p=>p.id!==id);plSet(o);for(const k of['turbo-garage','turbo-wallet','turbo-trails'])try{localStorage.removeItem(k+':'+id)}catch(_){}plDel=null;plDraw();return}
+ if(b.dataset.ic){plIc=b.dataset.ic;$('plpics').querySelectorAll('[data-ic]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.id==='plcancel'){plMode='';plDraw();return}
+ if(b.id==='plok'){const nm=$('plname').value.trim().slice(0,14);if(!nm){$('plname').focus();$('plmsg').textContent='Type a name first.';return}$('plmsg').textContent='';
+  if(plMode==='new'){let n=2;while(o.list.some(p=>p.id==='p'+n))n++;const id='p'+n;o.list.push({id,name:nm,ic:plIc});plSet(o);plMode='';plPick(id);return}
+  const p=o.list.find(p=>p.id===plEdit);if(p){p.name=nm;p.ic=plIc;plSet(o)}plMode='';plDraw();plChip();return}
+ if(b.id==='plback'){$('players').hidden=true;plBack==='garage'?garage():menu()}};
+$('plname').onkeydown=e=>{if(e.key==='Enter')$('plok').click()};
+function plChip(){const o=plGet(),p=o.list.find(p=>p.id===o.cur);$('pchip').innerHTML=`<span>${p.ic}</span> ${esc(p.name)}`;$('pchip').setAttribute('aria-label','Player: '+p.name+'. Change player')}
+$('pchip').onclick=()=>players(0);addEventListener('keydown',e=>{if(mode==='players'&&e.code==='Escape'&&!plMode)$('plback').click()});
+plChip();
+
+function plStart(){let picked=0;try{picked=sessionStorage.getItem('turbo-picked')}catch(e){}if(plGet().list.length>1&&!picked)players(1)}
+
 $('topen').onclick=trophies;$('tback').onclick=()=>menu();addEventListener('keydown',e=>{if(mode==='troph'&&e.code==='Escape')menu()});
-function menu(){EV=null;if(T&&T!==TR[set.t])build(set.t);mode='menu';engine(0);P.fin=0;FS=null;for(const i of['hud','done','pause','garage','troph','events','fix'])$(i).hidden=true;$('menu').hidden=false;grid(1);P.d=SEG*118;P.x=.1;P.v=MAX*.7;riv.forEach((r,i)=>{r.d=P.d+1500+i*1300;r.x=r.tx=[-.6,.55,-.1,.6,-.5,.2,-.6][i];r.v=MAX*.7});opts();size()}
+function menu(){EV=null;if(T&&T!==TR[set.t])build(set.t);mode='menu';engine(0);P.fin=0;FS=null;for(const i of['hud','done','pause','garage','troph','events','fix','xfer','players'])$(i).hidden=true;$('menu').hidden=false;grid(1);P.d=SEG*118;P.x=.1;P.v=MAX*.7;riv.forEach((r,i)=>{r.d=P.d+1500+i*1300;r.x=r.tx=[-.6,.55,-.1,.6,-.5,.2,-.6][i];r.v=MAX*.7});opts();size()}
 function opts(){const b=(p,h,l='')=>`<button aria-pressed="${p}"${l&&` aria-label="${l}"`}>${h}</button>`;
  $('tracks').innerHTML=TR.map((t,i)=>b(i===set.t,t.name+'<small>'+(best[t.name+' run']?'Best '+fmt(best[t.name+' run']):t.from||['Gentle','Hilly','Twisty','Fast'][i])+'</small>')).join('');
  {const a=$('tracks'),b=a.children;a.scrollLeft=b[set.t].offsetLeft-b[0].offsetLeft-26}$('mine').innerHTML=cars.map((c,i)=>b(i===set.g,'',esc(c.name))).join('');cars.forEach((c,i)=>$('mine').children[i].append(mini(thumb(i),160)));{const a=$('mine'),q=a.children[set.g];if(q)a.scrollLeft=q.offsetLeft-a.children[0].offsetLeft-20}$('levels').innerHTML=LV.map((l,i)=>b(i===set.l,l.name)).join('')}
@@ -1594,16 +1702,16 @@ $('start').onclick=start;$('quit').onclick=menu;$('gopen').onclick=()=>garage();
 const sv=()=>{$('wav').style.display=muted?'none':''};$('snd').onclick=()=>{muted=!muted;save();sv();if(out)out.gain.value=muted?0:1;$('snd').blur()};
 
 /* ---------- loop ---------- */
-if(CARS[set.c0]&&!cars[0].ts)cars[0].col=okc(CARS[set.c0],cars[0].col);delete set.c0;paint();build(set.t);tset();sv();menu();
+if(CARS[set.c0]&&!cars[0].ts)cars[0].col=okc(CARS[set.c0],cars[0].col);delete set.c0;paint();build(set.t);tset();sv();menu();plStart();
 gift();Promise.all(cars.map((_,i)=>load(i))).then(()=>{paint();if(mode==='menu')opts();return sync()});
 const go2=new ResizeObserver(()=>{if(mode==='garage')stage();if(K)fit()});go2.observe($('gstage'));go2.observe($('cbox'));
 const ro=new ResizeObserver(size);ro.observe(cv);ro.observe($('board'));
 document.fonts?.load('40px "Racing Sans One"').then(()=>{paint();[SP.gate,SP.bill,FIELD].forEach(redraw);SP.bill.hk=0;if(!T3)rcars.forEach(redraw);HERO.clear();for(const k in FLAT)delete FLAT[k];paint();if(mode==='menu')opts();if(mode==='garage')stage();size()}).catch(()=>{}).then(()=>{rq3.on=1;setTimeout(rnx,60)});
 let last=0,acc=0,slow=0;
 function frame(ms){const now=ms/1000;const raw=now-last;let dt=Math.min(.1,raw);last=now;if(mode==='race'&&dt<.1){slow=slow*.98+dt*.02;if(slow>.031&&q9>0){q9--;slow=.018}}
- if(mode!=='pause'&&mode!=='garage'&&mode!=='troph'&&mode!=='events'&&mode!=='fix'&&!(calm&&mode==='menu')){if(slowT>0){const ts=slowT<.45?.13+(.45-slowT)*1.2:.13;step(dt*ts);moveBits(dt*ts);shake=Math.max(0,1-(SLOW-slowT)*1.5);slowT-=raw;acc=0;if(slowT<=0)results()}else{acc+=dt;while(acc>=1/60){step(1/60);moveBits(1/60);acc-=1/60}for(const c of conf)c.y+=c.v*dt}conf=conf.filter(c=>c.y<1.05)}
+ if(mode!=='pause'&&mode!=='garage'&&mode!=='troph'&&mode!=='events'&&mode!=='fix'&&mode!=='xfer'&&mode!=='players'&&!(calm&&mode==='menu')){if(slowT>0){const ts=slowT<.45?.13+(.45-slowT)*1.2:.13;step(dt*ts);moveBits(dt*ts);shake=Math.max(0,1-(SLOW-slowT)*1.5);slowT-=raw;acc=0;if(slowT<=0)results()}else{acc+=dt;while(acc>=1/60){step(1/60);moveBits(1/60);acc-=1/60}for(const c of conf)c.y+=c.v*dt}conf=conf.filter(c=>c.y<1.05)}
  if(mode==='race'||mode==='count')engine(1);
- if(W&&H&&mode!=='garage'&&mode!=='troph'&&mode!=='events'&&mode!=='fix')draw(now);if(mode==='garage'&&!K)show3(now,dt);if(!$('hud').hidden)hud();requestAnimationFrame(frame)}
+ if(W&&H&&mode!=='garage'&&mode!=='troph'&&mode!=='events'&&mode!=='fix'&&mode!=='xfer'&&mode!=='players')draw(now);if(mode==='garage'&&!K)show3(now,dt);if(!$('hud').hidden)hud();requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.turbo={get W(){return WAL},flips:()=>segs.flatMap((q,i)=>q.o.filter(o=>o.flip).map(o=>[i,o.sd])),sp:k=>want(k),wreck,ropt,junk,get q(){return q9},set q(v){q9=v},ramps:()=>segs.flatMap((q,i)=>q.o.filter(o=>o.ramp).map(o=>[i,o.x])),spin,get has3(){return !!T3},flip,cars,paint,P,key,step,get riv(){return riv},get mode(){return mode},seg:()=>segAt(P.d),rank,get len(){return LEN},get clock(){return clock}};
 }
