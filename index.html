@@ -88,11 +88,11 @@ button:focus-visible{outline:3px solid var(--ink);outline-offset:2px;box-shadow:
 .pad{position:absolute;bottom:22px;display:none;gap:12px}
 .pad button{pointer-events:auto;width:76px;height:76px;border-radius:50%;border:3px solid var(--ink);background:#ffffffd9;display:grid;place-items:center;font-size:15px;font-weight:700;touch-action:none}
 .pad button.on{background:var(--yel)}.pad svg{width:34px!important;height:34px!important}
-.touch .pad{display:flex}.s-slide .arrows,.s-tilt .arrows{display:none!important}
+.touch .pad{display:flex}.s-slide .arrows,.s-tilt .arrows,.s-auto .arrows,.s-sides .arrows{display:none!important}
 #slide{display:none;position:absolute;left:16px;bottom:30px;width:min(172px,42vw);height:60px;border-radius:30px;background:#ffffffc9;border:3px solid var(--ink);align-items:center;justify-content:space-between;padding:0 8px}
 #slide i{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px;border-radius:50%;background:var(--red);border:3px solid var(--ink)}#slide.on i{background:var(--yel)}
 #slide span{position:absolute;left:0;right:0;bottom:100%;margin-bottom:8px;text-align:center;color:#fff;font-size:15px;font-weight:700;text-shadow:0 0 4px #000,0 1px 3px #000;transition:opacity .4s}#slide.used span{opacity:0}
-.touch.s-slide #slide,.touch.s-tilt #slide{display:flex}
+.touch.s-slide #slide,.touch.s-tilt #slide,.touch.s-auto #slide,.touch.s-sides #slide{display:flex}
 .ctl{display:none;align-items:center;gap:12px;font-size:14px}.touch .ctl{display:flex}.ctl .opts{flex:1}.ctl .opts button{min-height:44px}.board .ctl{max-width:1240px;margin:10px auto 0}.card .ctl{margin:0 0 16px}
 @media(max-height:500px){.board .ctl{display:none!important}}
 .touch #gauge{bottom:112px;width:130px}.touch #spd{font-size:44px}
@@ -1162,7 +1162,7 @@ function build(i){T=TR[i];for(const k of[...T.props,...(T.rows||[]).map(q=>q[0])
 /* ---------- state ---------- */
 let EV=null;const lv=()=>EV?EV.l:set.l;
 let mode='menu',set={t:0,g:0,l:0},best={},muted=false,view0=1,ctl='slide',ana=0;
-try{const s=JSON.parse(localStorage.getItem(KY('turbo-trails'))||'{}');if(s.set&&TR[s.set.t]&&LV[s.set.l])set={t:s.set.t,l:s.set.l,g:clamp(s.set.g|0,0,30),c0:s.set.c};best=s.best||{};muted=!!s.muted;view0=s.view===0?0:1;if(['slide','arrows','tilt'].includes(s.ctl))ctl=s.ctl}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KY('turbo-trails'))||'{}');if(s.set&&TR[s.set.t]&&LV[s.set.l])set={t:s.set.t,l:s.set.l,g:clamp(s.set.g|0,0,30),c0:s.set.c};best=s.best||{};muted=!!s.muted;view0=s.view===0?0:1;if(['slide','arrows','tilt','auto','sides'].includes(s.ctl))ctl=s.ctl;else if(matchMedia('(pointer:coarse)').matches)ctl='auto'}catch(e){}
 const save=()=>{try{localStorage.setItem(KY('turbo-trails'),JSON.stringify({set,best,muted,view,ctl}))}catch(e){}};
 const key={},P={},CP=[];let riv=[],count=0,clock=0,skyX=0,shake=0,msgT=0,lapStart=0,laps=[],conf=[],myCars,lastRank=8,coins=0;
 /* ---------- 3D cars as race sprites ---------- */
@@ -1440,7 +1440,7 @@ $('cuse').onclick=()=>{const{w,h}=K,p=K.d.data,id=new Int32Array(w*h);let best0=
  const d=new ImageData(new Uint8ClampedArray(p),w,h);for(let q=0;q<w*h;q++){let v=al[q];if(v){const x=q%w;v=Math.min(v,(v*2+(x?al[q-1]:0)+(x<w-1?al[q+1]:0)+(al[q-w]||0)+(al[q+w]||0))/6)}d.data[q*4+3]=v}
  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').putImageData(d,0,0);const cw=x1-x0+1,ch=y1-y0+1,k=Math.min(1,520/Math.max(cw,ch)),o=document.createElement('canvas');o.width=Math.max(1,Math.round(cw*k));o.height=Math.max(1,Math.round(ch*k));const ox=o.getContext('2d');ox.imageSmoothingQuality='high';ox.drawImage(c,x0,y0,cw,ch,0,0,o.width,o.height);
  const m=me0();m.pic=pack(o);m.use=1;m.re=0;$('cut').hidden=true;K=null;tab=5;load(set.g).then(()=>look())};
-function grid(fresh){const L=LV[lv()];Object.assign(P,{d:-8*420,x:-.35,v:0,st:0,tank:.5,boost:false,hit:0,h:0,vy:0,dr:0,rh:0,pi:0,ra:0,rr:0,kx:0});if(EV?.lead)P.d=0;if(EV?.nit)P.tank=1;
+function grid(fresh){const L=LV[lv()];Object.assign(P,{d:-8*420,x:-.35,v:0,st:0,tank:.5,boost:false,hit:0,h:0,vy:0,dr:0,rh:0,pi:0,ra:0,rr:0,kx:0,lane:0});if(EV?.lead)P.d=0;if(EV?.nit)P.tank=1;
  if(EV){pickN=EV.riv.slice();rpri()}else if(fresh||mode!=='menu'||!riv.length){const a=NAMES.slice(0,POOL).map((_,i)=>i).filter(i=>!pickN.includes(i)||Math.random()<.25);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}pickN=a.slice(0,7);rpri()}
  riv=pickN.map((ii,i)=>{const k=i/6,n=NAMES[ii];return{i:ii,dm:0,side:0,n:n[0],col:n[1],s:rcar(ii),d:-(i+1)*420-(EV?.lead?900:0),x:i%2?-.35:.35,tx:i%2?-.35:.35,v:0,sk:(L.hi-(L.hi-L.lo)*k)*(EV?.sk||1),fin:0,ko:0,h:0,vy:0,rh:0,ra:0,rr:0,think:1+i*.3}});
  for(const s of segs)for(const o of s.o)if(o.bolt)o.got=-9;slowT=0;blown=false;junk.length=0;bits.length=0;ring=0;flash=0;coins=0;clock=0;laps=[];lapStart=0;conf=[];lastRank=8}
@@ -1452,6 +1452,7 @@ function step(dt){
  if(mode==='count'){const b=Math.ceil(count);count-=dt;const a=Math.ceil(count);if(a!==b){if(a>0){say(a);beep(330,.15)}else{mode='race';say('Go!',.9);beep(660,.4)}}return}
  const auto=mode!=='race',L=LV[lv()],M=me0(),K9=perk(M),cf=L.cf*(1-.08*M.g)*(K9.g||1)*(EV?.ice?1.9:1),s=segAt(P.d),pct=P.v/MAX;
  let st=(key.right?1:0)-(key.left?1:0)||(touch?ana:0),gas=true,brk=key.down,bo=key.boost;
+ if(!auto&&ctl==='auto'&&!key.left&&!key.right){const ln=(P.lane||0)+(P.lane&&Math.abs(P.x)>1?0:0);st=clamp((ln-P.x)*3.2+s.c*cf*pct*(brk?.6:1),-1,1);if(brk&&Math.abs(s.c)>1.2)st=clamp(st+Math.sign(s.c)*.5,-1,1)}
  if(auto){const want=mode==='menu'?.15*Math.sin(P.d/30000):0;st=clamp((want-P.x)*3+s.c*cf*pct,-1,1);gas=P.v<MAX*.72;brk=false;bo=false}
  else clock+=dt;
  P.st+=(st-P.st)*Math.min(1,dt*9);
@@ -1627,7 +1628,7 @@ const curve=v=>{const a=Math.abs(v);return a<.06?0:Math.sign(v)*Math.min(1,(a-.0
 let grip=null,tiltSeen=false,tiltOn=false,framed=true;try{framed=window.top!==window.self}catch(e){}
 const knob=()=>{const b=$('slide');b.querySelector('i').style.transform='translateX('+ana*Math.max(0,b.clientWidth/2-32)+'px)';b.classList.toggle('on',!!grip)};
 const tiltCan=()=>tiltSeen||!framed&&'DeviceOrientationEvent'in window;
-function steerUI(){if(ctl==='tilt'&&!tiltCan())ctl='slide';const m=[['slide','Slide'],['arrows','Arrows']];if(tiltCan())m.push(['tilt','Tilt']);for(const id of['ctl1','ctl2'])$(id).innerHTML=m.map(([k,n])=>`<button data-c="${k}" aria-pressed="${k===ctl}">${n}</button>`).join('');for(const[k]of[['slide'],['arrows'],['tilt']])document.body.classList.toggle('s-'+k,k===ctl);$('slide').querySelector('span').textContent=ctl==='tilt'?'Tilt to steer':'Slide anywhere'}
+function steerUI(){if(ctl==='tilt'&&!tiltCan())ctl='slide';const m=[['auto','Auto steer'],['sides','Tap sides'],['slide','Slide'],['arrows','Arrows']];if(tiltCan())m.push(['tilt','Tilt']);for(const id of['ctl1','ctl2'])$(id).innerHTML=m.map(([k,n])=>`<button data-c="${k}" aria-pressed="${k===ctl}">${n}</button>`).join('');for(const[k]of[['slide'],['arrows'],['tilt'],['auto'],['sides']])document.body.classList.toggle('s-'+k,k===ctl);$('slide').querySelector('span').textContent=ctl==='tilt'?'Tilt to steer':ctl==='auto'?'Swipe to change lanes':ctl==='sides'?'Hold a side to steer':'Slide anywhere'}
 function lean(e){if(e.beta==null||e.gamma==null)return;if(!tiltSeen){tiltSeen=true;steerUI()}if(ctl!=='tilt')return;const k=Math.PI/180,b=e.beta*k,c=e.gamma*k,an=mod(screen.orientation?.angle??window.orientation??0,360),X1=-Math.cos(b)*Math.sin(c),Y1=Math.sin(b),u=an===90?-Y1:an===180?-X1:an===270?Y1:X1;ana=curve(clamp(-Math.asin(clamp(u,-1,1))/(24*k),-1,1));if(mode==='race')knob()}
 async function tiltStart(){if(tiltOn||!('DeviceOrientationEvent'in window))return;try{if(DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')throw 0;addEventListener('deviceorientation',lean);tiltOn=true}catch(e){if(ctl==='tilt'){ctl='slide';save();steerUI()}}}
 if('DeviceOrientationEvent'in window&&!DeviceOrientationEvent.requestPermission)tiltStart();
@@ -1799,6 +1800,15 @@ $('fs1').onclick=fsToggle;$('fs2').onclick=fsToggle;$('fsok').onclick=()=>{$('fs
 {const sp=$('splash');let seen=0;try{seen=sessionStorage.getItem('turbo-splash')}catch(e){}
  const go=()=>{if(sp.classList.contains('out'))return;sp.classList.add('out');try{sessionStorage.setItem('turbo-splash','1')}catch(e){}try{audio()}catch(e){}setTimeout(()=>sp.remove(),600)};
  if(seen)sp.remove();else{sp.onclick=go;addEventListener('keydown',function k(){go();removeEventListener('keydown',k)});sp.focus({preventScroll:true})}}
+
+
+/* ---------- easy phone steering: Auto steer (swipe or tap to change lanes) and Tap sides (hold a side) ---------- */
+{let hold=null;const LN=.62,lane=d=>{const n=clamp((P.lane||0)+d*LN,-LN,LN);if(n!==P.lane){P.lane=n;beep(d>0?700:600,.05);$('slide').classList.add('used')}};
+ cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'||mode!=='race'&&mode!=='count'||ctl!=='auto'&&ctl!=='sides')return;e.preventDefault();hold={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),sw:0};try{cv.setPointerCapture(e.pointerId)}catch(_){}
+  if(ctl==='sides'){ana=e.clientX<innerWidth/2?-1:1;$('slide').classList.add('used');knob()}});
+ cv.addEventListener('pointermove',e=>{if(!hold||e.pointerId!==hold.id)return;if(ctl==='sides'){ana=e.clientX<innerWidth/2?-1:1;knob();return}
+  const dx=e.clientX-hold.x;if(!hold.sw&&Math.abs(dx)>34){lane(Math.sign(dx));hold.sw=1}});
+ for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{if(!hold||e.pointerId!==hold.id)return;if(ctl==='auto'&&!hold.sw&&t==='pointerup'&&performance.now()-hold.t<350)lane(e.clientX<innerWidth/2?-1:1);if(ctl==='sides'){ana=0;knob()}hold=null});}
 
 $('topen').onclick=trophies;$('tback').onclick=()=>menu();addEventListener('keydown',e=>{if(mode==='troph'&&e.code==='Escape')menu()});
 function menu(){if(NET&&NET.conn&&mode!=='net'){try{NET.conn.send({k:'bye'})}catch(e){}netReset()}EV=null;if(T&&T!==TR[set.t])build(set.t);mode='menu';engine(0);P.fin=0;FS=null;for(const i of['hud','done','pause','garage','troph','events','fix','xfer','players','net'])$(i).hidden=true;$('menu').hidden=false;grid(1);P.d=SEG*118;P.x=.1;P.v=MAX*.7;riv.forEach((r,i)=>{r.d=P.d+1500+i*1300;r.x=r.tx=[-.6,.55,-.1,.6,-.5,.2,-.6][i];r.v=MAX*.7});opts();size()}
