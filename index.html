@@ -1059,10 +1059,10 @@ const FIELD=spr(1700,760,6800,(x,w=1700,h=760)=>{const b='#1489ff';let q=x.creat
 /* ---------- crash damage: rivals keep their dents, and torn parts tumble down the road ---------- */
 const rbare=[],junk=[],rq3=[],rdone=new Set();
 // queue: every rival's 3D car, then its version without the wing; the current lineup goes first
-function rpri(){const L=NAMES.length,all=[];for(const i of pickN)all.push(i,i+L);for(let i=0;i<L;i++)all.push(i,i+L);rq3.length=0;for(const q of all)if(!rdone.has(q)&&!rq3.includes(q))rq3.push(q)}
-function rnx(){if(!T3||!rq3.on)return;let q=rq3.shift();if(q===undefined){if(rdone.size<2*NAMES.length){rpri();q=rq3.shift()}if(q===undefined)return}rdone.add(q);const L=NAMES.length;try{if(q<L)Object.assign(rcars[q],shots(ropt[q],[0])[0]);else{const o=ropt[q-L];if(o.wing||o.body>2)rbare[q-L]=shots({...o,bare:1,wing:0},[0])[0]}}catch(e){}if(mode==='garage')spin.dirty=1;setTimeout(rnx,mode==='race'?120:30)}
+function rpri(){const L=NAMES.length,all=[];for(let i=0;i<L;i++)if(!pickN.includes(i)&&(rcars[i]||rbare[i])){for(const s of[rcars[i],rbare[i]])if(s&&s.d3)try{s.c.width=0}catch(e){}rcars[i]=rbare[i]=undefined;rdone.delete(i);rdone.delete(i+L)}for(const i of pickN)all.push(i,i+L);rq3.length=0;for(const q of all)if(!rdone.has(q)&&!rq3.includes(q))rq3.push(q)}
+function rnx(){if(!T3||!rq3.on)return;let q=rq3.shift();if(q===undefined)return;rdone.add(q);const L=NAMES.length;try{if(q<L)Object.assign(rcar(q),shots(ropt[q],[0])[0]);else{const o=ropt[q-L];if(o.wing||o.body>2)rbare[q-L]=shots({...o,bare:1,wing:0},[0])[0]}}catch(e){}if(mode==='garage')spin.dirty=1;setTimeout(rnx,mode==='race'?120:30)}
 // a battered copy of a rival's picture. level 1: one corner, 2: bumper and wing gone, 3: wrecked. side 1 = right
-function wreck(i,lv,side){const o=ropt[i],src=lv>1&&rbare[i]||rcars[i],W0=src.c.width,H0=src.c.height,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');x.drawImage(src.c,0,0);let q=(i+1)*7919+lv*31;const rd=()=>(q=q*16807%2147483647)/2147483647,rn=(a,b)=>a+(b-a)*rd(),f1=o.body===3,col=o.col,dk=mix(col,'#05060a',.6),lt=mix(col,'#ffffff',.5);
+function wreck(i,lv,side){const o=ropt[i],src=lv>1&&rbare[i]||rcar(i),W0=src.c.width,H0=src.c.height,c=document.createElement('canvas');c.width=W0;c.height=H0;const x=c.getContext('2d');x.drawImage(src.c,0,0);let q=(i+1)*7919+lv*31;const rd=()=>(q=q*16807%2147483647)/2147483647,rn=(a,b)=>a+(b-a)*rd(),f1=o.body===3,col=o.col,dk=mix(col,'#05060a',.6),lt=mix(col,'#ffffff',.5);
  if(!src.d3){x.translate(320,398);x.scale(1.1,1.1);x.translate(-440,-466)}if(side<0){x.translate(880,0);x.scale(-1,1)}x.lineJoin='round';x.lineCap='round';
  const jag=(X0,Y0,X1,Y1,a)=>{const p=[];for(let u=0;u<=1;u+=.1)p.push([X0+(X1-X0)*u,Y0+rn(-a,a)]);for(let u=0;u<=1;u+=.2)p.push([X1+rn(-a,a),Y0+(Y1-Y0)*u]);for(let u=1;u>=0;u-=.1)p.push([X0+(X1-X0)*u,Y1+rn(-a,a)]);for(let u=1;u>=0;u-=.2)p.push([X0+rn(-a,a),Y0+(Y1-Y0)*u]);return p};
  const line=(c1,w,...p)=>{x.strokeStyle=c1;x.lineWidth=w;x.beginPath();p.forEach((e,k)=>k?x.lineTo(...e):x.moveTo(...e));x.stroke()};
@@ -1157,7 +1157,7 @@ function build(i){T=TR[i];for(const k of[...T.props,...(T.rows||[]).map(q=>q[0])
  if(T.over){const[k,...at]=T.over;let pv=-9;for(const f of at){let n=Math.max(pv+16,Math.floor(N*f));for(let g4=0;g4<400;g4++,n++){let ok=Math.abs(segs[n].c)<2;for(let j=-6;j<=RL+4&&ok;j++)if(segs[n+j]?.rs||segs[n+j]?.fs)ok=false;if(ok)break}pv=n;segs[n].o.unshift({s:SP[k],x:0,over:1})}}
  segs[0].o.push({s:SP.gate,x:0});
  cols=[];for(let f=0;f<=20;f++){const m=h=>mix(h,T.fog,f/20);cols.push({ground:T.ground.map(m),road:T.road.map(h=>mix(h,T.fog,(f/20)**2*.6)),kerb:T.kerb.map(m),line:m(T.line),pave:T.pave&&m(T.pave),sea:T.sea&&T.sea.map(m),foam:m('#ffffff')})}
- bg=backdrop(i)}
+ for(const k in BGS)if(+k!==i){try{BGS[k].width=0}catch(e){}delete BGS[k]}bg=backdrop(i)}
 
 /* ---------- state ---------- */
 let EV=null;const lv=()=>EV?EV.l:set.l;
@@ -1175,7 +1175,7 @@ const grab=(m,o,q)=>{T3.render(m,q);const c=document.createElement('canvas');c.w
 function shots(o,yaws){const m=T3.model(o),w=880,h=VB(o.body,0),el=.17,d=10,dz=d-1.7,zoom=2*520/2/h*dz;const r=yaws.map(y=>{const c=grab(m,o,{w,h,az:Math.PI+y,el,d,zoom,pin:{p:[0,0,-1.5],x:0,y:-1+2*34/h}});return{c,w:U3*2*w/520,r:h/w,hit:0,d3:1}});m.free();return r}
 const hero=o=>{const{name,cash,ts,e,a,g:_,b:__,pic,use,own,lm,fx,...z}=o,hk=JSON.stringify(z);if(HERO.has(hk))return HERO.get(hk);const m=T3.model(o),c=grab(m,o,{w:360,h:200,az:.68,el:.2,d:12.5,zoom:VB(o.body,1),ty:VB(o.body,3)});m.free();if(HERO.size>70)HERO.clear();HERO.set(hk,{c});return{c}};
 const lit3=(c,m,now)=>!c||!m||calm?c:m===1?mix(c,'#0a0c12',.45+.45*Math.sin(now*5)):'#'+[0,2,4].map(k=>Math.round(255*clamp(Math.abs(((now*.45*6+k)%6)-3)-1,0,1)).toString(16).padStart(2,'0')).join('');
-const ropt=NAMES.map((n,i)=>({hl:'#ffffff',tl:'#ff2030',neon:'',bar:0,rc:i%2?'#c9ced8':'#23262e',rs:i%3,cc:'#e8303a',glow:'',body:n[2],col:n[1],fin:i%3===1?1:0,str:n[3],sc:n[4],wing:n[5],num:n[2]===11?'':String(i+10),fl:'#ff8a12'})),rcars=ropt.map(o=>artCar(o,0));
+const ropt=NAMES.map((n,i)=>({hl:'#ffffff',tl:'#ff2030',neon:'',bar:0,rc:i%2?'#c9ced8':'#23262e',rs:i%3,cc:'#e8303a',glow:'',body:n[2],col:n[1],fin:i%3===1?1:0,str:n[3],sc:n[4],wing:n[5],num:n[2]===11?'':String(i+10),fl:'#ff8a12'})),rcars=[],rcar=i=>rcars[i]||(rcars[i]=artCar(ropt[i],0));
 /* ---------- garage: a collection of cars, each with its own look and upgrades, paid from one wallet ---------- */
 const PAL=['#d3121f','#ff6a13','#ffd21f','#19a957','#0fb5a6','#1c6ff0','#16307a','#8c3fd1','#f062a6','#ffffff','#9aa3b2','#14161d'];
 const GLOW=['','#39e0ff','#4dff7a','#ff3df0','#ffb41f','#ff3030'],FLAME=['#ff8a12','#2aa8ff','#4dff7a','#ff4dd8'];
@@ -1229,7 +1229,7 @@ let myBase=null;const scuffed=()=>{const c=me0(),f=c.fx;if(!f||c.use||!myBase||!
 /* ---------- the repair shop ---------- */
 const fc=$('fixc'),fg=fc.getContext('2d'),FXW=900,FXH=480;let FS=null,fst='hood',ftool='sponge',fpc=null;
 const FST=[['hood','Engine','Tighten bolts and plug in wires'],['body','Body parts','Put the broken trim back on'],['paint','Paint','Fix scratches or pick a new color'],['wash','Wash','Scrub off the dirt, then rinse'],['polish','Polish','Rub it until it sparkles']];
-function side9(o){const{name,cash,ts,e,a,g:_,b:__,pic,use,own,lm,fx,...z}=o,hk=JSON.stringify(z);if(SIDE.has(hk))return SIDE.get(hk);let c=cnv(900,420);try{if(!T3)throw 0;const m=T3.model(o);c=grab(m,o,{w:900,h:420,az:Math.PI/2,el:.07,d:12.5,zoom:VB(o.body,1)*(o.body===12?1.18:1.3),ty:VB(o.body,3)});m.free()}catch(e){try{const h=hero(o).c;c.getContext('2d').drawImage(h,90,10,720,400)}catch(_){}}if(SIDE.size>14)SIDE.clear();SIDE.set(hk,c);return c}
+function side9(o){const{name,cash,ts,e,a,g:_,b:__,pic,use,own,lm,fx,...z}=o,hk=JSON.stringify(z);if(SIDE.has(hk))return SIDE.get(hk);let c=cnv(900,420);try{if(!T3)throw 0;const m=T3.model(o);c=grab(m,o,{w:900,h:420,az:Math.PI/2,el:.07,d:12.5,zoom:VB(o.body,1)*(o.body===12?1.18:1.3),ty:VB(o.body,3)});m.free()}catch(e){try{const h=hero(o).c;c.getContext('2d').drawImage(h,90,10,720,400)}catch(_){}}if(SIDE.size>3)SIDE.clear();SIDE.set(hk,c);return c}
 const SIDE=new Map();
 function fstat(k,f){if(k==='hood')return f.b+f.w?[f.b&&f.b+(f.b>1?' bolts':' bolt'),f.w&&f.w+(f.w>1?' wires':' wire')].filter(Boolean).join(', '):'';if(k==='body'){const n=[0,1,2].filter(i=>f.t>>i&1).length;return n?n+(n>1?' parts':' part'):''}if(k==='paint')return f.s>.02?'Scratched':'';if(k==='wash')return f.d>.05?'Dirty':'';return f.p<.9?'Dull':''}
 function fsetup(){const c=me0(),f=fxOf(c),base=side9(c),sd=set.g*131+7,R=rng(sd+3),ord=[0,1,2,3,4,5].sort(()=>R()-.5);
@@ -1442,7 +1442,7 @@ $('cuse').onclick=()=>{const{w,h}=K,p=K.d.data,id=new Int32Array(w*h);let best0=
  const m=me0();m.pic=pack(o);m.use=1;m.re=0;$('cut').hidden=true;K=null;tab=5;load(set.g).then(()=>look())};
 function grid(fresh){const L=LV[lv()];Object.assign(P,{d:-8*420,x:-.35,v:0,st:0,tank:.5,boost:false,hit:0,h:0,vy:0,dr:0,rh:0,pi:0,ra:0,rr:0,kx:0});if(EV?.lead)P.d=0;if(EV?.nit)P.tank=1;
  if(EV){pickN=EV.riv.slice();rpri()}else if(fresh||mode!=='menu'||!riv.length){const a=NAMES.slice(0,POOL).map((_,i)=>i).filter(i=>!pickN.includes(i)||Math.random()<.25);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}pickN=a.slice(0,7);rpri()}
- riv=pickN.map((ii,i)=>{const k=i/6,n=NAMES[ii];return{i:ii,dm:0,side:0,n:n[0],col:n[1],s:rcars[ii],d:-(i+1)*420-(EV?.lead?900:0),x:i%2?-.35:.35,tx:i%2?-.35:.35,v:0,sk:(L.hi-(L.hi-L.lo)*k)*(EV?.sk||1),fin:0,ko:0,h:0,vy:0,rh:0,ra:0,rr:0,think:1+i*.3}});
+ riv=pickN.map((ii,i)=>{const k=i/6,n=NAMES[ii];return{i:ii,dm:0,side:0,n:n[0],col:n[1],s:rcar(ii),d:-(i+1)*420-(EV?.lead?900:0),x:i%2?-.35:.35,tx:i%2?-.35:.35,v:0,sk:(L.hi-(L.hi-L.lo)*k)*(EV?.sk||1),fin:0,ko:0,h:0,vy:0,rh:0,ra:0,rr:0,think:1+i*.3}});
  for(const s of segs)for(const o of s.o)if(o.bolt)o.got=-9;slowT=0;blown=false;junk.length=0;bits.length=0;ring=0;flash=0;coins=0;clock=0;laps=[];lapStart=0;conf=[];lastRank=8}
 const rank=()=>1+riv.filter(r=>r.fin?!(P.fin&&P.fin<=r.fin):!P.fin&&r.d>P.d).length;
 
